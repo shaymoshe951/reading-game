@@ -196,77 +196,13 @@ const TOTAL_QUESTIONS = PASSAGES.reduce((sum, p) => sum + p.questions.length, 0)
 const GRID_SIZE = 5;
 const TOTAL_CELLS = GRID_SIZE * GRID_SIZE;
 
-const KPOP_SVG = (revealed) => {
-  const chars = [
-    { x: 50, y: 280, hair: "#ff69b4", outfit: "#1a1a2e", skin: "#fde8d0", horns: "#cc0066", wing: "#ff1493" },
-    { x: 175, y: 280, hair: "#9b59b6", outfit: "#16213e", skin: "#fde8d0", horns: "#7b2d8e", wing: "#8e44ad" },
-    { x: 300, y: 280, hair: "#e74c3c", outfit: "#0f3460", skin: "#fde8d0", horns: "#c0392b", wing: "#e74c3c" },
-    { x: 425, y: 280, hair: "#3498db", outfit: "#1a1a2e", skin: "#fde8d0", horns: "#2980b9", wing: "#3498db" },
-  ];
-
-  let svg = `<svg viewBox="0 0 500 400" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#0a0015"/>
-        <stop offset="50%" stop-color="#1a0030"/>
-        <stop offset="100%" stop-color="#0d001a"/>
-      </linearGradient>
-      <filter id="glow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-      <filter id="softglow"><feGaussianBlur stdDeviation="6" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    </defs>
-    <rect width="500" height="400" fill="url(#bg)"/>
-    ${[...Array(30)].map(() => `<circle cx="${Math.random()*500}" cy="${Math.random()*400}" r="${Math.random()*2+0.5}" fill="white" opacity="${Math.random()*0.7+0.3}"/>`).join('')}
-    <text x="250" y="50" text-anchor="middle" font-family="Georgia,serif" font-size="28" fill="#ff69b4" filter="url(#glow)" font-weight="bold">✦ DEMON GIRLS ✦</text>
-    <text x="250" y="75" text-anchor="middle" font-family="Arial" font-size="12" fill="#cc88ff" letter-spacing="4">K-POP</text>`;
-
-  chars.forEach((c, i) => {
-    svg += `
-    <g transform="translate(${c.x}, ${c.y})">
-      <!-- Wing -->
-      <path d="M-15,-60 C-45,-100 -55,-50 -25,-40 C-50,-70 -40,-30 -15,-35" fill="${c.wing}" opacity="0.4"/>
-      <path d="M65,-60 C95,-100 105,-50 75,-40 C100,-70 90,-30 65,-35" fill="${c.wing}" opacity="0.4"/>
-      <!-- Body -->
-      <ellipse cx="25" cy="20" rx="22" ry="35" fill="${c.outfit}"/>
-      <!-- Head -->
-      <circle cx="25" cy="-35" r="22" fill="${c.skin}"/>
-      <!-- Hair -->
-      <path d="M3,-55 Q25,-75 47,-55 Q50,-35 45,-25 L40,-30 Q25,-45 10,-30 L5,-25 Q0,-35 3,-55" fill="${c.hair}"/>
-      <path d="M5,-25 Q0,-15 3,-5" stroke="${c.hair}" stroke-width="3" fill="none"/>
-      <path d="M45,-25 Q50,-15 47,-5" stroke="${c.hair}" stroke-width="3" fill="none"/>
-      <!-- Horns -->
-      <path d="M12,-52 L5,-75 L18,-55" fill="${c.horns}" filter="url(#glow)"/>
-      <path d="M38,-52 L45,-75 L32,-55" fill="${c.horns}" filter="url(#glow)"/>
-      <!-- Eyes -->
-      <ellipse cx="18" cy="-35" rx="4" ry="4.5" fill="white"/>
-      <ellipse cx="32" cy="-35" rx="4" ry="4.5" fill="white"/>
-      <circle cx="18" cy="-35" r="2.5" fill="#1a1a2e"/>
-      <circle cx="32" cy="-35" r="2.5" fill="#1a1a2e"/>
-      <circle cx="19" cy="-36" r="1" fill="white"/>
-      <circle cx="33" cy="-36" r="1" fill="white"/>
-      <!-- Mouth -->
-      <path d="M21,-25 Q25,-22 29,-25" stroke="#e8a0a0" stroke-width="1.2" fill="none"/>
-      <!-- Tail -->
-      <path d="M25,55 Q35,70 20,80 Q30,75 25,85" stroke="${c.horns}" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-      <circle cx="25" cy="87" r="4" fill="${c.horns}"/>
-      <!-- Glow aura -->
-      <circle cx="25" cy="0" r="50" fill="${c.wing}" opacity="0.05" filter="url(#softglow)"/>
-    </g>`;
-  });
-
-  svg += `<text x="250" y="385" text-anchor="middle" font-family="Arial" font-size="10" fill="#666">♡ Complete the puzzle to reveal the full image ♡</text></svg>`;
-  return svg;
-};
+import puzzleImage from "./OIP.jpeg";
 
 function PuzzleGrid({ revealedCells, totalCells }) {
-  const svgString = useMemo(() => KPOP_SVG(revealedCells), [revealedCells]);
-  const dataUrl = useMemo(() => {
-    const encoded = btoa(unescape(encodeURIComponent(svgString)));
-    return `data:image/svg+xml;base64,${encoded}`;
-  }, [svgString]);
 
   return (
     <div style={{ position: "relative", width: "100%", maxWidth: 340, margin: "0 auto", aspectRatio: "5/4", borderRadius: 16, overflow: "hidden", border: "3px solid #ff69b4", boxShadow: "0 0 30px rgba(255,105,180,0.3)" }}>
-      <img src={dataUrl} alt="Puzzle" style={{ width: "100%", height: "100%", display: "block" }} />
+      <img src={puzzleImage} alt="Puzzle" style={{ width: "100%", height: "100%", display: "block" }} />
       <div style={{ position: "absolute", inset: 0, display: "grid", gridTemplateColumns: `repeat(${GRID_SIZE}, 1fr)`, gridTemplateRows: `repeat(${GRID_SIZE}, 1fr)` }}>
         {Array.from({ length: totalCells }).map((_, i) => (
           <div key={i} style={{
@@ -385,10 +321,10 @@ export default function ReadingGame() {
       setScore(prev => prev + 1);
       setFeedback("correct");
       revealRandomCells();
-      setTimeout(() => moveToNext(), 1800);
+      setTimeout(() => moveToNext(), 3000);
     } else {
       setFeedback("wrong");
-      setTimeout(() => moveToNext(), 1800);
+      setTimeout(() => moveToNext(), 3000);
     }
   }, [revealRandomCells, moveToNext]);
 
